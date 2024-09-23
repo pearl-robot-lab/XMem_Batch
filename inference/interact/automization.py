@@ -19,7 +19,7 @@ from inference.inference_core import InferenceCore
 from .interactive_utils import *
 from .interaction import *
 from .resource_manager import ResourceManager
-from .gui_utils import *
+# from .gui_utils import *
 
 
 class Automator():

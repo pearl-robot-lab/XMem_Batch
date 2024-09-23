@@ -146,19 +146,19 @@ if __name__ == '__main__':
         network = XMem(config, args.model, map_location=device).to(device).eval()
 
         # Loads the S2M model
-        if args.s2m_model is not None:
-            s2m_saved = torch.load(args.s2m_model, map_location=device)
-            s2m_model = S2M().to(device).eval()
-            s2m_model.load_state_dict(s2m_saved)
-        else:
-            s2m_model = None
-
+        #if args.s2m_model is not None:
+        #    s2m_saved = torch.load(args.s2m_model, map_location=device)
+        #    s2m_model = S2M().to(device).eval()
+        #    s2m_model.load_state_dict(s2m_saved)
+        #else:
+        #    s2m_model = None
+        s2m_model = None
         s2m_controller = S2MController(s2m_model, args.num_objects, ignore_class=255, device=device)
-        if args.fbrs_model is not None:
-            fbrs_controller = FBRSController(args.fbrs_model, device=device)
-        else:
-            fbrs_controller = None
-
+        #if args.fbrs_model is not None:
+        #    fbrs_controller = FBRSController(args.fbrs_model, device=device)
+        #else:
+        #    fbrs_controller = None
+        fbrs_controller = None
         # Manages most IO
         '''
         basepath = config["workspace"]
