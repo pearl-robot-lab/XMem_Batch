@@ -50,7 +50,7 @@ class Automator():
         self.cursur = files[0]
 
         self.alt_workspace = os.path.join("segmentations", config["workspace"][12:])
-        print(self.alt_workspace)
+        #print(self.alt_workspace)
 
         self.propagating = False
         self.out = None
