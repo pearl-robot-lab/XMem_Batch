@@ -1,12 +1,13 @@
 log/
 saves
 saves/
+segmentations/
 output/
 .vscode/
 workspace/
 run*.sh
 .DS_Store
-
+*.png
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

@@ -62,13 +62,13 @@ def rename_files(folder_path):
                 print(f"Renamed {filename} to {new_filename}")
                 break
 
-def restructure_folder(mask_type):
+def restructure_folder(mask_type, data_dir):
     workspace_path = os.path.join(config["workspace"], mask_type)
     mask_dst = os.path.join(workspace_path, "masks")
     if not path.exists(mask_dst):
         os.makedirs(mask_dst)
     video_name = config["images"].split('/')[-1]
-    mask_path = os.path.join('../../dataset/EPIC_DATA/segmentations', video_name, mask_type)
+    mask_path = os.path.join(data_dir, 'segmentations', video_name, mask_type)
     if len(os.listdir(mask_dst)) == 0:
         for file in os.listdir(mask_path):
             shutil.copy(os.path.join(mask_path, file), os.path.join(mask_dst, file))
@@ -76,11 +76,11 @@ def restructure_folder(mask_type):
 
     return workspace_path, video_name
 
-def copy_files_from_ws_to_data(video_name, mask_type):
+def copy_files_from_ws_to_data(video_name, mask_type, data_dir):
     mask_path = os.path.join(config["workspace"], "masks")
     img_path = os.path.join(config["workspace"], "images")
     shutil.rmtree(img_path)
-    dst = os.path.join('../../dataset/EPIC_DATA/xmem_masks', video_name, mask_type)
+    dst = os.path.join(data_dir, 'xmem_masks', video_name, mask_type)
     if not os.path.exists(dst):
         os.makedirs(dst)
     for file in os.listdir(mask_path):
@@ -104,6 +104,9 @@ if __name__ == '__main__':
     parser.add_argument('--images', help='Folders containing input images.', default=None)
     parser.add_argument('--video', help='Video file readable by OpenCV.', default=None)
     parser.add_argument('--workspace', help='directory for storing buffered images (if needed) and output masks', default=None)
+    parser.add_argument('--data-dir', 
+                        help='Base directory for EPIC_DATA', 
+                        default=os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../dataset/EPIC_DATA')))
 
     parser.add_argument('--buffer_size', help='Correlate with CPU memory consumption', type=int, default=100)
 
@@ -141,6 +144,9 @@ if __name__ == '__main__':
 
         config["workspace"] = path.join('./workspace', basename)
 
+    # Get data directory from arguments
+    data_dir = args.data_dir
+
     with torch.cuda.amp.autocast(enabled=not args.no_amp) if device.type == 'cuda' else nullcontext():
         # Load our checkpoint
         network = XMem(config, args.model, map_location=device).to(device).eval()
@@ -155,19 +161,19 @@ if __name__ == '__main__':
 
         for mask_type in mask_types:
             config["workspace"] = workspace
-            workspace_path, video_name = restructure_folder(mask_type)
+            workspace_path, video_name = restructure_folder(mask_type, data_dir)
             config["workspace"] = workspace_path
             resource_manager = ResourceManager(config)
             ex = Automator(network, resource_manager, config, device)
             ex.automate()
             #ex.automate_whole_video()
-            copy_files_from_ws_to_data(video_name, mask_type)
+            copy_files_from_ws_to_data(video_name, mask_type, data_dir)
         mask_type = "hand/both"
         config["num_objects"] = 2
         config["workspace"] = workspace
-        workspace_path, video_name = restructure_folder(mask_type)
+        workspace_path, video_name = restructure_folder(mask_type, data_dir)
         config["workspace"] = workspace_path
         resource_manager = ResourceManager(config)
         ex = Automator(network, resource_manager, config, device)
         ex.automate()
-        copy_files_from_ws_to_data(video_name, mask_type)
+        copy_files_from_ws_to_data(video_name, mask_type, data_dir)
